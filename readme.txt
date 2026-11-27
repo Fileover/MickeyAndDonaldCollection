@@ -474,12 +474,15 @@
   one as it happens, with what it was for; the launcher's Achievements
   page and the pause menu list them all, each with what it takes.
 
-  Export to CSV (on the Achievements page) writes an "achievements export"
+  Save CSV (a switch on the Achievements page) writes an "achievements"
   folder: achievements.csv (ID, title, description, points, trophy type,
   progress, unlocked and when, the badge pictures) and icons/ with each
   achievement's badge, earned and locked - ready for PlayniteAchievements'
-  spreadsheet import. PC: next to the game (or in %LOCALAPPDATA%\Mickey and
-  Donald Collection); Android: Android/data/com.darhkfox.mickeydonald/files.
+  spreadsheet import. While the switch is on, the CSV is written again each
+  time you earn one, so a tool reading it always sees the current state; the
+  badges are written once, when it is switched on. PC: next to the game (or
+  in %LOCALAPPDATA%\Mickey and Donald Collection); Android:
+  Android/data/com.darhkfox.mickeydonald/files.
 
   They're earned fair and square: while achievements are on (on by default;
   the switch is at the top of the Achievements page, and in Options),

@@ -302,6 +302,43 @@ void csv_field(std::string& out, const std::string& v) {
 
 }  // namespace
 
+// The spreadsheet: a row per achievement, in the columns Playnite's import reads (the icon paths point into the
+// badges folder beside it).
+static std::string csv_text(const std::vector<AchievementGroup>& groups, const AchievementStore& store) {
+    static const char* kTrophy[4] = {"bronze", "silver", "gold", "platinum"};
+    std::string csv = "\xEF\xBB\xBF";   // (UTF-8, marked)
+    csv += "ID,Title,Description,Points,Trophy Type,Hidden,Rarity,Category,Progress,Progress Total,Unlocked,Unlock Time,"
+           "Unlocked Icon,Locked Icon\r\n";
+    for (const AchievementGroup& grp : groups)
+        for (const AchievementDef& d : grp.defs) {
+            const bool have = store.unlocked(d.id);
+            std::string when = store.unlocked_on(d.id);
+            if (when.size() == 10) when += " 00:00:00";   // (the day only is kept)
+            std::string progress, total;
+            if (d.target > 0) {
+                int v = store.progress(d.id);
+                if (d.set) {   // a set of bits: how many were found
+                    int n = 0;
+                    for (int b = 0; b < 31; b++) n += (v >> b) & 1;
+                    v = n;
+                }
+                if (have) v = d.target;
+                progress = std::to_string(std::min(v, d.target));
+                total = std::to_string(d.target);
+            }
+            const std::string fields[14] = {d.id, d.name, d.desc, std::to_string(achievement_points(d.id)),
+                                            kTrophy[achievement_tier(d.id)], "False", "", grp.title, progress, total,
+                                            have ? "True" : "False", have ? when : "",
+                                            std::string("icons/") + d.id + ".png", std::string("icons/") + d.id + "_locked.png"};
+            for (int i = 0; i < 14; i++) {
+                if (i) csv += ',';
+                csv_field(csv, fields[i]);
+            }
+            csv += "\r\n";
+        }
+    return csv;
+}
+
 int achievement_tier(const char* id) { return look_of(id).tier; }
 
 int achievement_points(const char* id) {
@@ -338,10 +375,6 @@ bool export_achievements(const std::wstring& dir, const std::vector<AchievementG
     make_dir(dir);
     make_dir(icons);
     constexpr int kSize = 128;
-    static const char* kTrophy[4] = {"bronze", "silver", "gold", "platinum"};
-    std::string csv = "\xEF\xBB\xBF";   // (UTF-8, marked)
-    csv += "ID,Title,Description,Points,Trophy Type,Hidden,Rarity,Category,Progress,Progress Total,Unlocked,Unlock Time,"
-           "Unlocked Icon,Locked Icon\r\n";
     std::vector<uint32_t> px;
     for (const AchievementGroup& grp : groups)
         for (const AchievementDef& d : grp.defs) {
@@ -353,31 +386,14 @@ bool export_achievements(const std::wstring& dir, const std::vector<AchievementG
                     return false;
                 }
             }
-            const bool have = store.unlocked(d.id);
-            std::string when = store.unlocked_on(d.id);
-            if (when.size() == 10) when += " 00:00:00";   // (the day only is kept)
-            std::string progress, total;
-            if (d.target > 0) {
-                int v = store.progress(d.id);
-                if (d.set) {   // a set of bits: how many were found
-                    int n = 0;
-                    for (int b = 0; b < 31; b++) n += (v >> b) & 1;
-                    v = n;
-                }
-                if (have) v = d.target;
-                progress = std::to_string(std::min(v, d.target));
-                total = std::to_string(d.target);
-            }
-            const std::string fields[14] = {d.id, d.name, d.desc, std::to_string(achievement_points(d.id)),
-                                            kTrophy[achievement_tier(d.id)], "False", "", grp.title, progress, total,
-                                            have ? "True" : "False", have ? when : "",
-                                            std::string("icons/") + d.id + ".png", std::string("icons/") + d.id + "_locked.png"};
-            for (int i = 0; i < 14; i++) {
-                if (i) csv += ',';
-                csv_field(csv, fields[i]);
-            }
-            csv += "\r\n";
         }
+    return export_achievements_csv(dir, groups, store, err);
+}
+
+bool export_achievements_csv(const std::wstring& dir, const std::vector<AchievementGroup>& groups, const AchievementStore& store,
+                             std::string* err) {
+    make_dir(dir);
+    const std::string csv = csv_text(groups, store);
     if (!write_file(path_join(dir, L"achievements.csv"), csv.data(), csv.size())) {
         if (err) *err = "couldn't write achievements.csv";
         return false;

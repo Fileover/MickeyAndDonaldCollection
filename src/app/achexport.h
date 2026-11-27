@@ -20,6 +20,10 @@ struct AchievementGroup {
 bool export_achievements(const std::wstring& dir, const std::vector<AchievementGroup>& groups, const AchievementStore& store,
                          std::string* err);
 
+// Only dir/achievements.csv (the badges are already there): what Save CSV writes again each time one is earned.
+bool export_achievements_csv(const std::wstring& dir, const std::vector<AchievementGroup>& groups, const AchievementStore& store,
+                             std::string* err);
+
 // An achievement's badge, size x size pixels (0x00RRGGBB).
 void draw_achievement_icon(const char* id, bool locked, int size, std::vector<uint32_t>& px);
 

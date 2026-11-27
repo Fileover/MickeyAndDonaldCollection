@@ -167,6 +167,7 @@ bool Settings::load(const std::wstring& path) {
             else if (k == "fast_forward") fast_forward = iv != 0;
             else if (k == "rewind") rewind = iv != 0;
             else if (k == "achievements") achievements = iv != 0;
+            else if (k == "achievements_csv") achievements_csv = iv != 0;
         } else if (section == "launcher") {
             if (k == "menu_style") menu_style = clampi(iv, 0, 1);
             else if (k == "covers") launcher_covers = iv != 0;
@@ -213,7 +214,7 @@ bool Settings::save(const std::wstring& path) const {
         for (auto& c : g.second) o << c.first << "=" << c.second << "\n";
     }
     o << "\n[general]\nlast_game=" << last_game << "\nfast_forward=" << fast_forward << "\nrewind=" << rewind
-      << "\nachievements=" << achievements << "\n";
+      << "\nachievements=" << achievements << "\nachievements_csv=" << achievements_csv << "\n";
     o << "\n[launcher]\nmenu_style=" << menu_style << "\ncovers=" << launcher_covers << "\nbackground=" << launcher_background
       << "\ncover_fill=" << cover_fill << "\n";
     for (auto& kv : variant) o << "variant_" << kv.first << "=" << kv.second << "\n";

@@ -13,6 +13,7 @@
 #include "../platform/input.h"
 #include "../platform/keys.h"
 #include "../game/game.h"
+#include "achexport.h"
 #include "settings.h"
 #include "session.h"
 #include "romfind.h"
@@ -343,7 +344,9 @@ private:
     void open_credits(bool from_launcher);
     MenuPage video_page();
     MenuPage launcher_page();
-    void export_achievement_list();   // achievements.csv + badges (achexport.h)
+    std::vector<AchievementGroup> achievement_groups() const;   // what the export covers: each game's, the collection's
+    std::wstring ach_csv_dir() const;    // the "achievements" folder, next to the settings
+    bool save_achievement_csv(std::string* err = nullptr);   // Save CSV on: the spreadsheet, brought up to date
     MenuPage color_page();
     MenuPage audio_page();
     MenuPage controls_page(int player);

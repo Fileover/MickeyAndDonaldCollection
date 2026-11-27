@@ -169,9 +169,11 @@ tested automatically on every change, but not yet tried on a real Steam Deck, so
   forward and rewind again.
 - A pop-up announces each one and what it was for; the launcher and the pause menu list them all, with progress counters for
   things like the 52 cards of World of Illusion.
-- *Export to CSV* (Achievements page): `achievements.csv` (Playnite's achievements spreadsheet columns: points,
-  bronze to platinum tiers, progress, when each was earned) and a badge picture for each achievement, earned and
-  locked, in an `achievements export` folder.
+- *Save CSV* (a switch on the Achievements page): `achievements.csv` (Playnite's achievements spreadsheet
+  columns: points, bronze to platinum tiers, progress, when each was earned) and a badge picture for each
+  achievement, earned and locked, in an `achievements` folder. While the switch is on, the CSV is written again
+  each time an achievement is earned, so a tool reading it always sees the current state; the badges are written
+  once, when it's switched on.
 
 **Cheats** (pause menu, applied at once; switch achievements off first)
 - Castle of Illusion: invincibility, infinite power, tries, items and continues, start with full power, walk

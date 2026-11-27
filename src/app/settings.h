@@ -75,6 +75,8 @@ struct Settings {
     bool        rewind = true;
     // Achievements on: they can be earned, and cheats, rewind and fast forward are off
     bool        achievements = true;
+    // Save CSV: achievements.csv is written again each time one is earned (see App::save_achievement_csv)
+    bool        achievements_csv = false;
 
     // Touch screens (Android): on-screen pad 0 = when the screen is touched, 1 = always, 2 = never; opacity %
     int         touch_mode = 0;
